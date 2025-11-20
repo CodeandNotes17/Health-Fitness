@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "548158657583",
+    "project_id": "fitflow-a0318",
+    "storage_bucket": "fitflow-a0318.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548158657583:android:a1be9bf7bc0b527799e2da",
+        "android_client_info": {
+          "package_name": "com.fitflow.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "548158657583-9019lr8i0kd8ikt5hq07gvqr111rq1eo.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fitflow.app",
+            "certificate_hash": "d73ac17882c49085e37518395592303d2bd3c4d9"
+          }
+        },
+        {
+          "client_id": "548158657583-1ccqk88nrmsd2g0p2dtrng9u0kg8ou6j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcUxnNRlBN8pLKLRMzMMQxO6FULGi3PX4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "548158657583-1ccqk88nrmsd2g0p2dtrng9u0kg8ou6j.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

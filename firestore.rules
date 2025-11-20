@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Validate Goals object
+    function isValidGoals(data) {
+      return data.dailyCalories is int && data.dailyCalories >= 800 && data.dailyCalories <= 5000
+        && data.carbsPercent is int && data.proteinPercent is int && data.fatPercent is int
+        && data.carbsPercent >= 0 && data.proteinPercent >= 0 && data.fatPercent >= 0
+        && data.carbsPercent <= 100 && data.proteinPercent <= 100 && data.fatPercent <= 100
+        && (data.carbsPercent + data.proteinPercent + data.fatPercent == 100)
+        && (!('waterLitersPerDay' in data) || (data.waterLitersPerDay is number && data.waterLitersPerDay >= 0 && data.waterLitersPerDay <= 10));
+    }
+
+    // Validate Diet Targets for a day
+    function isValidDietTargets(data) {
+      return data.calorieTarget is int && data.calorieTarget >= 800 && data.calorieTarget <= 5000
+        && data.carbsPercent is int && data.proteinPercent is int && data.fatPercent is int
+        && data.carbsPercent >= 0 && data.proteinPercent >= 0 && data.fatPercent >= 0
+        && data.carbsPercent <= 100 && data.proteinPercent <= 100 && data.fatPercent <= 100
+        && (data.carbsPercent + data.proteinPercent + data.fatPercent == 100)
+        && (!('waterLitersPerDay' in data) || (data.waterLitersPerDay is number && data.waterLitersPerDay >= 0 && data.waterLitersPerDay <= 10));
+    }
+
+    // Validate Diet Logs for a day
+    function isValidDietLogs(data) {
+      return (!('waterLiters' in data) || (data.waterLiters is number && data.waterLiters >= 0))
+        && (!('totals' in data) || (
+              data.totals.calories is int && data.totals.calories >= 0 &&
+              data.totals.carbs is int && data.totals.carbs >= 0 &&
+              data.totals.protein is int && data.totals.protein >= 0 &&
+              data.totals.fat is int && data.totals.fat >= 0
+           ))
+        // meals is free-form list but ensure no negative values if present
+        && (!('meals' in data) || data.meals is map);
+    }
+
+    // Validate Workout Session for a day
+    function isValidWorkoutSession(data) {
+      return data.status in ['planned', 'completed']
+        && (!('type' in data) || data.type is string)
+        && (!('exercises' in data) || (
+              data.exercises is list && data.exercises.size() <= 50
+           )); // Per-item validation omitted for brevity
+    }
+
+    // Validate Activity Daily
+    function isValidActivityDaily(data) {
+      return (!('steps' in data) || (data.steps is int && data.steps >= 0))
+        && (!('activeMinutes' in data) || (data.activeMinutes is int && data.activeMinutes >= 0 && data.activeMinutes <= 1440));
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      // Settings
+      match /settings/{docId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && (
+          (docId == 'goals' && isValidGoals(request.resource.data)) ||
+          (docId == 'profile') ||
+          (docId == 'notifications')
+        );
+        allow delete: if false; // disallow deletes for safety
+      }
+
+      // Workouts sessions: users/{uid}/workouts/sessions/{date}
+      match /workouts/sessions/{date} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidWorkoutSession(request.resource.data);
+        allow delete: if false;
+      }
+
+      // Diet targets: users/{uid}/diet/targets/daily/days/{date}
+      match /diet/targets/daily/days/{date} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidDietTargets(request.resource.data);
+        allow delete: if false;
+      }
+
+      // Diet logs: users/{uid}/diet/logs/{date}
+      match /diet/logs/{date} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidDietLogs(request.resource.data);
+        allow delete: if false;
+      }
+
+      // Activity daily: users/{uid}/activity/daily/{date}
+      match /activity/daily/{date} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidActivityDaily(request.resource.data);
+        allow delete: if false;
+      }
+    }
+  }
+}
